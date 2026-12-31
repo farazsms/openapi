@@ -1,0 +1,991 @@
+openapi: 3.1.0
+info:
+  title: Faraz SMS Web Service API
+  version: 1.0.0
+  summary: Send SMS and OTP (one-time password) messages to Iranian mobile numbers over HTTPS.
+  description: |
+    The Faraz SMS web service is a REST API for sending SMS, including OTP / verification-code
+    messages through pre-approved patterns, and for reading account balance, sender lines,
+    patterns, delivery reports and inbound messages.
+
+    ## Authentication
+
+    Every request is authenticated with an API key sent in the case-sensitive `Api-Key` HTTP header:
+
+    ```
+    Api-Key: <YOUR_API_KEY>
+    ```
+
+    Create API keys in the Faraz SMS panel under **Web Service -> Access Keys**.
+    A missing key returns HTTP 401 with `{"status":"error","message":"Auth required","data":null}`.
+
+    ## Base URL
+
+    All endpoints are served from `https://api.farazsms.com`.
+
+    ## Sending OTP messages
+
+    OTP and other service messages should be sent with `POST /ws/v1/sms/pattern` using an approved
+    pattern and a service line. Operators treat messages from non-service lines as advertising, so
+    recipients who blocked advertising SMS do not receive them (delivery status `blacklist`).
+    The shared service lines `3000505` and `90008361` are service lines that can be used for this.
+
+    ## Retry safety
+
+    Send endpoints accept an optional `Idempotency-Key` header (8 to 128 characters: letters, digits
+    and `. _ : -`, for example a UUID). Use a fresh value for every new send. Repeating the same key
+    within 24 hours returns the same response and does not send or charge again.
+
+    Full reference: https://docs.farazsms.com
+  contact:
+    name: Faraz SMS
+    url: https://farazsms.com
+  license:
+    name: API documentation
+    url: https://docs.farazsms.com
+externalDocs:
+  description: Faraz SMS web service documentation
+  url: https://docs.farazsms.com
+servers:
+  - url: https://api.farazsms.com
+    description: Production
+security:
+  - ApiKeyAuth: []
+tags:
+  - name: Send SMS
+    description: Send simple, pattern (OTP), personalized and peer-to-peer messages.
+  - name: Delivery reports
+    description: Track send requests and per-recipient delivery status.
+  - name: Patterns
+    description: Read the approved message patterns used for OTP and service messages.
+  - name: Account
+    description: Account profile, balance and sender lines.
+  - name: Inbox
+    description: Read inbound SMS received on your lines.
+paths:
+  /ws/v1/sms/simple:
+    post:
+      tags: [Send SMS]
+      operationId: sendSimpleSms
+      summary: Send Simple SMS
+      description: |
+        Send a simple text SMS. Choose recipients in one of two ways: a direct array of numbers in
+        `recipients`, or one or more phonebooks in `selectedPhoneBooks`. Send exactly one of the two.
+
+        Simple sends are not the recommended route for OTP codes; use `POST /ws/v1/sms/pattern` for OTP.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimpleSmsRequest'
+            examples:
+              to_numbers:
+                summary: Send to numbers (direct array)
+                value:
+                  text: Your order has been shipped.
+                  recipients: ['09120000000', '09120000002']
+                  line_number: '3000505'
+                  number_format: english
+              to_phonebook:
+                summary: Send to a phonebook
+                value:
+                  text: Your order has been shipped.
+                  selectedPhoneBooks:
+                    - id: 123
+                    - id: 456
+                      offset: 0
+                      limit: 1000
+                  line_number: '3000505'
+                  number_format: english
+      responses:
+        '200':
+          description: The send request was accepted. `data.id` is the send request id used for delivery reports.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendResponse'
+              example:
+                status: success
+                message: ''
+                data:
+                  id: 6976329
+                  type: simple
+                  status: in-queue
+                  metadata: {}
+                  schedule: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/sms/pattern:
+    post:
+      tags: [Send SMS]
+      operationId: sendPatternSms
+      summary: Send Pattern-Based SMS (OTP)
+      description: |
+        Send a message based on an approved pattern to a single recipient. The pattern code is created
+        and approved in the Faraz SMS panel (or via the patterns API) and its variables are filled from
+        `attributes`. This is the route used for OTP / verification codes.
+
+        **Warnings:** the response keeps `status: success`. When a service pattern (for example an OTP)
+        is sent from a line that is not a service line, the call is listed as a warning in the panel's
+        web-service call errors, and the response may also carry an optional top-level `warnings` array
+        (being rolled out; parse it if present, never require it):
+        `[{"code":"service_pattern_on_non_service_line","message":"...","remedy":"...","suggested_lines":["3000505","90008361"]}]`.
+        Operators treat messages from non-service lines as advertising, so recipients who blocked
+        advertising SMS do not receive them (report status `blacklist`). Fix: request service activation
+        for the line, or send from a shared service line. The field is absent when there is nothing to warn about.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatternSmsRequest'
+            example:
+              code: SJ3FgPrE0C
+              attributes:
+                code: '482915'
+              recipient: '09120000000'
+              line_number: '3000505'
+              number_format: english
+      responses:
+        '200':
+          description: The pattern message was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendResponse'
+              example:
+                status: success
+                message: ''
+                data:
+                  id: 6976329
+                  type: pattern
+                  status: in-queue
+                  metadata: {}
+                  schedule: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/sms/keywords:
+    post:
+      tags: [Send SMS]
+      operationId: sendSmsWithVariables
+      summary: Send SMS with Variables
+      description: |
+        Send a message containing variable keywords. Keywords are wrapped in `%` signs inside `text`
+        (for example `Hello %first_name%`) and each recipient object supplies its own values.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeywordSmsRequest'
+            example:
+              text: Hello %name%, your code is %code%
+              recipients:
+                - mobile: '09120000000'
+                  name: Ali
+                  code: '1234'
+              line_number: '3000505'
+              number_format: english
+      responses:
+        '200':
+          description: The send request was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/sms/peer-to-peer:
+    post:
+      tags: [Send SMS]
+      operationId: sendPeerToPeerSms
+      summary: Send Peer-to-Peer SMS
+      description: |
+        Send peer-to-peer messages. Each peer has its own text and recipients, and each peer creates a
+        separate send request record.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeerToPeerSmsRequest'
+            example:
+              peers:
+                - text: Hello Ali
+                  recipients: ['09120000000']
+                - text: Hello Reza
+                  recipients: ['09120000002']
+              line_number: '3000505'
+              number_format: english
+      responses:
+        '200':
+          description: The peer sends were accepted. A rejected peer can appear as an error string in `data`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeerToPeerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/send_request:
+    get:
+      tags: [Delivery reports]
+      operationId: listSendRequests
+      summary: Get Send Requests
+      description: Paged list of send requests created by the account.
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+        - name: status
+          in: query
+          required: false
+          description: 'Filter by status: init | pending-approval | insufficient-balance | cancelled | rejected | in-queue | sent'
+          schema:
+            type: string
+            enum: [init, pending-approval, insufficient-balance, cancelled, rejected, in-queue, sent]
+        - name: line_id
+          in: query
+          required: false
+          schema: { type: integer }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paged send requests.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedSendRequestResponse'
+              example:
+                status: success
+                message: ''
+                data:
+                  current_page: 1
+                  per_page: 20
+                  total: 2
+                  last_page: 1
+                  data:
+                    - id: 6976329
+                      type: simple
+                      status: sent
+                      schedule: null
+                      pattern_text: null
+                      sent_text: Hello
+                      is_hidden: false
+                      line: { id: 12, number: '90000000', title: null }
+                      product_label: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/send_request/{send_request_id}:
+    get:
+      tags: [Delivery reports]
+      operationId: getSendRequest
+      summary: Show Send Request Details
+      description: Details of one send request. The main object is under `data.sendRequest`.
+      parameters:
+        - $ref: '#/components/parameters/SendRequestId'
+      responses:
+        '200':
+          description: Send request details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendRequestDetailResponse'
+              example:
+                status: success
+                message: ''
+                data:
+                  sendRequest:
+                    id: 6976329
+                    type: simple
+                    status: sent
+                    rejected_due: null
+                    schedule: null
+                    line: { id: 12, number: '90000000', title: null }
+                    sent_text: Hello
+                    is_hidden: false
+                    financial: { credit: 1200, debit: 0, promo: 0 }
+                    reviewed_at: null
+                    created_at: '2026-10-05T10:28:47.000000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/send_request/{send_request_id}/items:
+    get:
+      tags: [Delivery reports]
+      operationId: getSendRequestItems
+      summary: Get Send Request Items
+      description: |
+        Per-recipient delivery status for one send request. Only `delivered` means the message reached
+        the handset; `sent` means it was handed to the operator.
+      parameters:
+        - $ref: '#/components/parameters/SendRequestId'
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+        - name: status
+          in: query
+          required: false
+          description: |
+            Filter by item status: not-started | in-queue | sent | send-failure | delivered |
+            delivery-failure | delivery-undetermined | system-error | blacklist.
+          schema:
+            type: string
+            enum: [not-started, in-queue, sent, send-failure, delivered, delivery-failure, delivery-undetermined, system-error, blacklist]
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paged per-recipient items.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedSendRequestItemResponse'
+              example:
+                status: success
+                message: Done
+                data:
+                  current_page: 1
+                  per_page: 20
+                  total: 1
+                  last_page: 1
+                  data:
+                    - id: 11
+                      request_id: 6976329
+                      destination: '09120000000'
+                      text: Hello
+                      status: delivered
+                      status_text: Delivered to handset
+                      error_reason: null
+                      block_reason: null
+                      pages: 1
+                      language: fa
+                      is_resendable: false
+                      created_at: '2026-10-05T10:28:50.000000Z'
+                      updated_at: '2026-10-05T10:29:10.000000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/patterns:
+    get:
+      tags: [Patterns]
+      operationId: listPatterns
+      summary: Get User Patterns
+      description: Paged list of the patterns that belong to the account.
+      responses:
+        '200':
+          description: Paged patterns.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedPatternResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/patterns/{code}:
+    get:
+      tags: [Patterns]
+      operationId: getPattern
+      summary: Get Pattern Details
+      description: Get one pattern by its `code`, including its variables and approval status.
+      parameters:
+        - name: code
+          in: path
+          required: true
+          description: Pattern code.
+          schema: { type: string }
+          example: abc123
+      responses:
+        '200':
+          description: Pattern details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatternResponse'
+              example:
+                status: success
+                message: ''
+                data:
+                  id: 321
+                  code: abc123
+                  text: Your code is %code%
+                  status: active
+                  admin_message: null
+                  category: 1
+                  is_advertising: false
+                  reviewed_at: '2026-10-01T06:30:00.000000Z'
+                  attributes:
+                    - { var: code, type: int, length: 6 }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/account/balance:
+    get:
+      tags: [Account]
+      operationId: getAccountBalance
+      summary: Account Balance
+      description: Remaining credit of the account, in toman and as an approximate SMS count.
+      responses:
+        '200':
+          description: Account balance.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalanceResponse'
+              example:
+                status: success
+                message: null
+                data:
+                  balanceAmount: 5000
+                  balanceCount: 25
+                  details:
+                    - { count: 25, rate: 200, amount: 5000 }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/account/profile:
+    get:
+      tags: [Account]
+      operationId: getAccountProfile
+      summary: Profile
+      description: Profile of the account that owns the API key.
+      responses:
+        '200':
+          description: Account profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+              example:
+                status: success
+                message: {}
+                data:
+                  displayName: Faraz SMS
+                  mobile: 09XXXXXXXXX
+                  verified: true
+                  blocked: false
+                  plan:
+                    id: 1
+                    title: Plan name
+                    expiryDate: '2025-02-04T15:41:35.000000Z'
+                  permissions: 01ffffffffffffffffff
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/lines/accessible:
+    get:
+      tags: [Account]
+      operationId: listAccessibleLines
+      summary: Accessible Lines
+      description: |
+        Sender lines available to the account. Authenticate with the `Api-Key` header, as the official
+        Faraz SMS SDKs do.
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+          example: '3000'
+        - name: is_dedicated
+          in: query
+          required: false
+          description: Filter by dedicated lines (send `1` for true).
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Accessible sender lines. `data` is an array of line objects.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinesResponse'
+              example:
+                status: success
+                data:
+                  - number: '3000505'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /ws/v1/inbox:
+    get:
+      tags: [Inbox]
+      operationId: listInboxMessages
+      summary: Get Paged Inbox Messages
+      description: Paged list of inbound SMS received on the account's lines.
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Page number.
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: limit
+          in: query
+          required: false
+          description: Number of items per page.
+          schema: { type: integer, minimum: 1, default: 10 }
+      responses:
+        '200':
+          description: Paged inbox messages.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedInboxResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Api-Key
+      description: API key created in the Faraz SMS panel (Web Service -> Access Keys). The header name is case-sensitive.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters
+        of letters, digits and `. _ : -`. Send a fresh UUID for every new send.
+      schema: { type: string }
+      example: a1b2c3d4-0000-1111-2222-abcdef123456
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Page number.
+      schema: { type: integer }
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Number of items per page.
+      schema: { type: integer }
+    SendRequestId:
+      name: send_request_id
+      in: path
+      required: true
+      description: Send request id returned as `data.id` by a send endpoint.
+      schema: { type: string }
+      example: '6976329'
+  responses:
+    Unauthorized:
+      description: Missing or invalid API key.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            auth_required:
+              summary: Api-Key header not sent
+              value: { status: error, message: Auth required, data: null }
+            unauthorized:
+              summary: Unauthorized
+              value: { status: error, data: null, message: Unauthorized }
+  schemas:
+    ApiStatus:
+      type: string
+      enum: [success, error]
+    NumberFormat:
+      type: string
+      enum: [english, persian]
+      description: Digit format used in the message text.
+    MobileNumber:
+      type: string
+      pattern: '^09\d{9}$'
+      description: Iranian mobile number in the form 09XXXXXXXXX.
+      examples: ['09120000000']
+    ErrorResponse:
+      type: object
+      properties:
+        status: { type: string, examples: [error] }
+        message: { type: [string, 'null'] }
+        data: { type: 'null' }
+    PhonebookSelection:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer, description: Phonebook id. }
+        offset: { type: [integer, 'null'], description: Optional. }
+        limit: { type: [integer, 'null'], description: Optional. }
+    SimpleSmsRequest:
+      type: object
+      required: [text, line_number, number_format]
+      properties:
+        text: { type: string, description: Message text. }
+        recipients:
+          type: array
+          minItems: 1
+          description: Direct recipients; each number 09XXXXXXXXX. One of `recipients` or `selectedPhoneBooks` is required.
+          items: { $ref: '#/components/schemas/MobileNumber' }
+        selectedPhoneBooks:
+          type: array
+          description: Send to phonebook(s). One of `recipients` or `selectedPhoneBooks` is required.
+          items: { $ref: '#/components/schemas/PhonebookSelection' }
+        line_number: { type: string, description: Sender line number. }
+        number_format: { $ref: '#/components/schemas/NumberFormat' }
+        schedule:
+          type: [string, 'null']
+          description: Optional scheduled send time.
+    PatternSmsRequest:
+      type: object
+      required: [code, recipient, line_number, number_format]
+      properties:
+        code: { type: string, description: Code of an approved pattern. }
+        recipient: { $ref: '#/components/schemas/MobileNumber' }
+        attributes:
+          type: object
+          description: "Pattern variable names mapped to their values, for example code = 482915."
+          additionalProperties: { type: string }
+        line_number:
+          type: string
+          pattern: '^[0-9]+$'
+          description: Sender line number. Use a service line (for example a shared service line) for OTP.
+        number_format: { $ref: '#/components/schemas/NumberFormat' }
+        schedule:
+          type: [string, 'null']
+          format: date-time
+    KeywordSmsRequest:
+      type: object
+      required: [text, recipients, line_number, number_format]
+      properties:
+        text:
+          type: string
+          description: Message text; variables are written as `%var%` and filled from each recipient's keys.
+        recipients:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [mobile]
+            properties:
+              mobile: { $ref: '#/components/schemas/MobileNumber' }
+            additionalProperties:
+              type: string
+              description: Value of a variable for this recipient.
+        line_number: { type: string }
+        number_format: { $ref: '#/components/schemas/NumberFormat' }
+        schedule:
+          type: [string, 'null']
+          description: Optional future send time (Tehran time).
+    PeerToPeerSmsRequest:
+      type: object
+      required: [peers, line_number, number_format]
+      properties:
+        peers:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          description: Each peer must include at least one of `recipients` or `selectedPhoneBooks`.
+          items:
+            type: object
+            required: [text]
+            properties:
+              text: { type: string }
+              recipients:
+                type: array
+                minItems: 1
+                items: { $ref: '#/components/schemas/MobileNumber' }
+              selectedPhoneBooks:
+                type: array
+                items: { $ref: '#/components/schemas/PhonebookSelection' }
+        line_number: { type: string }
+        number_format: { $ref: '#/components/schemas/NumberFormat' }
+        schedule: { type: [string, 'null'] }
+    SendResult:
+      type: object
+      description: Result of a send request.
+      properties:
+        id: { type: integer, description: Send request id (tracking id; store it for delivery reports). }
+        type: { type: string, examples: [simple, pattern] }
+        status:
+          type: string
+          enum: [init, pending-approval, insufficient-balance, cancelled, rejected, in-queue, sent]
+        metadata: { type: [object, 'null'], additionalProperties: true }
+        schedule: { type: [string, 'null'] }
+    SendWarning:
+      type: object
+      description: Optional warning, for example `service_pattern_on_non_service_line`.
+      properties:
+        code: { type: string }
+        message: { type: string }
+        remedy: { type: string }
+        suggested_lines:
+          type: array
+          items: { type: string }
+    SendResponse:
+      type: object
+      required: [status, message, data]
+      properties:
+        status: { $ref: '#/components/schemas/ApiStatus' }
+        message: { type: [string, 'null'], description: Server message; usually an empty string. }
+        data:
+          description: Send result object. Some responses return the numeric send request id directly.
+          oneOf:
+            - $ref: '#/components/schemas/SendResult'
+            - type: integer
+        warnings:
+          type: array
+          description: Optional; present only when there is something to warn about.
+          items: { $ref: '#/components/schemas/SendWarning' }
+    PeerToPeerResponse:
+      type: object
+      required: [status, message, data]
+      properties:
+        status: { $ref: '#/components/schemas/ApiStatus' }
+        message: { type: [string, 'null'] }
+        data:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/SendResult'
+              - type: string
+                description: For peer-to-peer sends, a rejected item can be an error text.
+    SmsLine:
+      type: object
+      description: Sender line.
+      properties:
+        id: { type: integer }
+        number: { type: string }
+        title: { type: [string, 'null'] }
+    LinesResponse:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/ApiStatus' }
+        message: { type: [string, 'null'] }
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/SmsLine' }
+    SendRequestStatus:
+      type: string
+      enum: [init, pending-approval, insufficient-balance, cancelled, rejected, in-queue, sent]
+    SendRequestListItem:
+      type: object
+      required: [id, type, status]
+      properties:
+        id: { type: integer, description: Unique send request id (the tracking id). }
+        type: { type: string, description: 'Send type (simple, pattern, bank, ...).' }
+        status: { $ref: '#/components/schemas/SendRequestStatus' }
+        schedule: { type: [string, 'null'] }
+        pattern_text: { type: [string, 'null'] }
+        sent_text: { type: [string, 'null'] }
+        text_personalized: { type: boolean }
+        is_hidden: { type: boolean }
+        line: { $ref: '#/components/schemas/SmsLine' }
+        product_label: { type: [string, 'null'] }
+    PagedSendRequestResponse:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/ApiStatus' }
+        message: { type: [string, 'null'] }
+        data:
+          type: object
+          description: Standard Laravel pagination.
+          properties:
+            current_page: { type: integer }
+            per_page: { type: integer }
+            total: { type: integer }
+            last_page: { type: integer }
+            from: { type: [integer, 'null'] }
+            to: { type: [integer, 'null'] }
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/SendRequestListItem' }
+    Financial:
+      type: object
+      description: Amounts from the financial ledger, updated as sending completes and refunds happen. Unit toman.
+      properties:
+        credit: { type: number, description: Amount charged for sent messages (toman). }
+        debit: { type: number, description: Amount refunded to the wallet (toman). }
+        promo: { type: number, description: Share paid from the free OTP SMS bucket (toman). }
+    SendRequestSingle:
+      type: object
+      required: [id, type, status]
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        status: { $ref: '#/components/schemas/SendRequestStatus' }
+        rejected_due: { type: [string, 'null'] }
+        schedule: { type: [string, 'null'] }
+        line: { $ref: '#/components/schemas/SmsLine' }
+        pattern_text: { type: [string, 'null'] }
+        sent_text: { type: [string, 'null'] }
+        text_personalized: { type: boolean }
+        is_hidden: { type: boolean }
+        financial: { $ref: '#/components/schemas/Financial' }
+        product_label: { type: [string, 'null'] }
+        reviewed_at: { type: [string, 'null'] }
+        created_at: { type: [string, 'null'] }
+    SendRequestDetailResponse:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/ApiStatus' }
+        message: { type: [string, 'null'] }
+        data:
+          type: object
+          description: The main object is under `sendRequest`; other keys appear only for some send types.
+          required: [sendRequest]
+          properties:
+            sendRequest: { $ref: '#/components/schemas/SendRequestSingle' }
+            phoneBooks:
+              type: array
+              description: Selected phonebooks.
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  title: { type: [string, 'null'] }
+    SendRequestItem:
+      type: object
+      description: Delivery status per recipient.
+      required: [id, request_id, destination, status]
+      properties:
+        id: { type: integer }
+        request_id: { type: integer, description: Related send request. }
+        destination: { type: string, description: Recipient number (masked for number-bank sends). }
+        text: { type: [string, 'null'] }
+        status:
+          type: string
+          enum: [not-started, in-queue, sent, delivered, send-failure, delivery-failure, delivery-undetermined, system-error, blacklist]
+          description: Only `delivered` means the message reached the handset; `sent` means it was handed to the operator.
+        status_text: { type: [string, 'null'] }
+        error_reason: { type: [string, 'null'] }
+        block_reason: { type: [string, 'null'] }
+        pages: { type: [integer, 'null'] }
+        language: { type: [string, 'null'] }
+        is_resendable: { type: boolean }
+        created_at: { type: [string, 'null'] }
+        updated_at: { type: [string, 'null'] }
+    PagedSendRequestItemResponse:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/ApiStatus' }
+        message: { type: [string, 'null'] }
+        data:
+          type: object
+          properties:
+            current_page: { type: integer }
+            per_page: { type: integer }
+            total: { type: integer }
+            last_page: { type: integer }
+            from: { type: [integer, 'null'] }
+            to: { type: [integer, 'null'] }
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/SendRequestItem' }
+    PatternAttribute:
+      type: object
+      properties:
+        var: { type: string, description: Variable name. }
+        type: { type: string, description: int or str. }
+        length: { type: [integer, 'null'] }
+    SmsPattern:
+      type: object
+      required: [id, code, text, status]
+      properties:
+        id: { type: integer, description: Internal pattern id. }
+        code: { type: string, description: Code used when sending. }
+        text: { type: string }
+        status:
+          type: string
+          enum: [pending, active, rejected]
+          description: pending = awaiting review, active = active, rejected = rejected.
+        admin_message: { type: [string, 'null'] }
+        description: { type: [string, 'null'] }
+        category:
+          type: [integer, 'null']
+          enum: [0, 1, 2, 3, 255]
+          description: 0 = unspecified, 1 = verification code, 2 = customer club, 3 = order, 255 = other.
+        is_advertising: { type: boolean }
+        reviewed_at: { type: [string, 'null'] }
+        attributes:
+          type: array
+          items: { $ref: '#/components/schemas/PatternAttribute' }
+    PatternResponse:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/ApiStatus' }
+        message: { type: [string, 'null'] }
+        data: { $ref: '#/components/schemas/SmsPattern' }
+    PagedPatternResponse:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/ApiStatus' }
+        message: { type: [string, 'null'] }
+        data:
+          type: object
+          properties:
+            current_page: { type: integer }
+            per_page: { type: integer }
+            total: { type: integer }
+            last_page: { type: integer }
+            from: { type: [integer, 'null'] }
+            to: { type: [integer, 'null'] }
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/SmsPattern' }
+    BalanceResponse:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/ApiStatus' }
+        message: { type: [string, 'null'] }
+        data:
+          type: object
+          properties:
+            balanceAmount: { type: integer, description: Balance in toman. }
+            balanceCount: { type: integer, description: Approximate number of SMS. }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  count: { type: integer, description: Number of SMS. }
+                  rate: { type: integer, description: SMS tariff. }
+                  amount: { type: integer, description: Balance in toman. }
+    ProfileResponse:
+      type: object
+      properties:
+        status: { type: string }
+        message: {}
+        data:
+          type: object
+          properties:
+            displayName: { type: string, description: User full name or organization name. }
+            mobile: { type: string, description: Account owner mobile number. }
+            verified: { type: boolean, description: Account verification status. }
+            blocked: { type: boolean, description: Account suspension status. }
+            plan:
+              type: object
+              properties:
+                id: { type: integer }
+                title: { type: string }
+                expiryDate: { type: string }
+            permissions: { type: string }
+    InboxMessage:
+      type: object
+      required: [from, to, text, recievedAt]
+      properties:
+        from: { $ref: '#/components/schemas/MobileNumber' }
+        to: { type: string, pattern: '^[0-9]+$' }
+        text: { type: string }
+        recievedAt: { type: string, format: date-time }
+    PagedInboxResponse:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/ApiStatus' }
+        message: { type: [string, 'null'] }
+        data:
+          type: object
+          properties:
+            current_page: { type: integer }
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/InboxMessage' }
+            per_page: { type: integer }
+            total: { type: integer }
+            last_page: { type: integer }
+            from: { type: [integer, 'null'] }
+            to: { type: [integer, 'null'] }

@@ -1,0 +1,1872 @@
+{
+  "info": {
+    "_postman_id": "95743a17-860a-5128-995f-bd1f719f1a24",
+    "name": "Faraz SMS Web Service API",
+    "description": "Ready-to-import Postman collection for the Faraz SMS web service (https://api.farazsms.com).\n\nSet the collection variable `apiKey` to your API key from the Faraz SMS panel (Web Service -> Access Keys). It is sent in the case-sensitive `Api-Key` header.\n\nDocs: https://docs.farazsms.com | Website: https://farazsms.com | OpenAPI spec: https://github.com/farazsms/openapi",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "Api-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.farazsms.com",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "",
+      "type": "string",
+      "description": "Your Faraz SMS API key"
+    }
+  ],
+  "item": [
+    {
+      "name": "Send SMS",
+      "item": [
+        {
+          "name": "Send Simple SMS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "",
+                "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/sms/simple",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "sms",
+                "simple"
+              ]
+            },
+            "description": "Send Simple SMS\n\nSend a simple text SMS. Choose recipients in one of two ways: a direct array of numbers in\n`recipients`, or one or more phonebooks in `selectedPhoneBooks`. Send exactly one of the two.\n\nSimple sends are not the recommended route for OTP codes; use `POST /ws/v1/sms/pattern` for OTP.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Your order has been shipped.\",\n  \"recipients\": [\n    \"09120000000\",\n    \"09120000002\"\n  ],\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Send Simple SMS - 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "",
+                    "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                    "disabled": true
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/sms/simple",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "sms",
+                    "simple"
+                  ]
+                },
+                "description": "Send Simple SMS\n\nSend a simple text SMS. Choose recipients in one of two ways: a direct array of numbers in\n`recipients`, or one or more phonebooks in `selectedPhoneBooks`. Send exactly one of the two.\n\nSimple sends are not the recommended route for OTP codes; use `POST /ws/v1/sms/pattern` for OTP.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"text\": \"Your order has been shipped.\",\n  \"recipients\": [\n    \"09120000000\",\n    \"09120000002\"\n  ],\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"data\": {\n    \"id\": 6976329,\n    \"type\": \"simple\",\n    \"status\": \"in-queue\",\n    \"metadata\": {},\n    \"schedule\": null\n  }\n}"
+            },
+            {
+              "name": "Send Simple SMS - 401",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "",
+                    "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                    "disabled": true
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/sms/simple",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "sms",
+                    "simple"
+                  ]
+                },
+                "description": "Send Simple SMS\n\nSend a simple text SMS. Choose recipients in one of two ways: a direct array of numbers in\n`recipients`, or one or more phonebooks in `selectedPhoneBooks`. Send exactly one of the two.\n\nSimple sends are not the recommended route for OTP codes; use `POST /ws/v1/sms/pattern` for OTP.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"text\": \"Your order has been shipped.\",\n  \"recipients\": [\n    \"09120000000\",\n    \"09120000002\"\n  ],\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Send Pattern-Based SMS (OTP)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "",
+                "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/sms/pattern",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "sms",
+                "pattern"
+              ]
+            },
+            "description": "Send Pattern-Based SMS (OTP)\n\nSend a message based on an approved pattern to a single recipient. The pattern code is created\nand approved in the Faraz SMS panel (or via the patterns API) and its variables are filled from\n`attributes`. This is the route used for OTP / verification codes.\n\n**Warnings:** the response keeps `status: success`. When a service pattern (for example an OTP)\nis sent from a line that is not a service line, the call is listed as a warning in the panel's\nweb-service call errors, and the response may also carry an optional top-level `warnings` array\n(being rolled out; parse it if present, never require it):\n`[{\"code\":\"service_pattern_on_non_service_line\",\"message\":\"...\",\"remedy\":\"...\",\"suggested_lines\":[\"3000505\",\"90008361\"]}]`.\nOperators treat messages from non-service lines as advertising, so recipients who blocked\nadvertising SMS do not receive them (report status `blacklist`). Fix: request service activation\nfor the line, or send from a shared service line. The field is absent when there is nothing to warn about.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SJ3FgPrE0C\",\n  \"attributes\": {\n    \"code\": \"482915\"\n  },\n  \"recipient\": \"09120000000\",\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Send Pattern-Based SMS (OTP) - 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "",
+                    "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                    "disabled": true
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/sms/pattern",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "sms",
+                    "pattern"
+                  ]
+                },
+                "description": "Send Pattern-Based SMS (OTP)\n\nSend a message based on an approved pattern to a single recipient. The pattern code is created\nand approved in the Faraz SMS panel (or via the patterns API) and its variables are filled from\n`attributes`. This is the route used for OTP / verification codes.\n\n**Warnings:** the response keeps `status: success`. When a service pattern (for example an OTP)\nis sent from a line that is not a service line, the call is listed as a warning in the panel's\nweb-service call errors, and the response may also carry an optional top-level `warnings` array\n(being rolled out; parse it if present, never require it):\n`[{\"code\":\"service_pattern_on_non_service_line\",\"message\":\"...\",\"remedy\":\"...\",\"suggested_lines\":[\"3000505\",\"90008361\"]}]`.\nOperators treat messages from non-service lines as advertising, so recipients who blocked\nadvertising SMS do not receive them (report status `blacklist`). Fix: request service activation\nfor the line, or send from a shared service line. The field is absent when there is nothing to warn about.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"SJ3FgPrE0C\",\n  \"attributes\": {\n    \"code\": \"482915\"\n  },\n  \"recipient\": \"09120000000\",\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"data\": {\n    \"id\": 6976329,\n    \"type\": \"pattern\",\n    \"status\": \"in-queue\",\n    \"metadata\": {},\n    \"schedule\": null\n  }\n}"
+            },
+            {
+              "name": "Send Pattern-Based SMS (OTP) - 401",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "",
+                    "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                    "disabled": true
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/sms/pattern",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "sms",
+                    "pattern"
+                  ]
+                },
+                "description": "Send Pattern-Based SMS (OTP)\n\nSend a message based on an approved pattern to a single recipient. The pattern code is created\nand approved in the Faraz SMS panel (or via the patterns API) and its variables are filled from\n`attributes`. This is the route used for OTP / verification codes.\n\n**Warnings:** the response keeps `status: success`. When a service pattern (for example an OTP)\nis sent from a line that is not a service line, the call is listed as a warning in the panel's\nweb-service call errors, and the response may also carry an optional top-level `warnings` array\n(being rolled out; parse it if present, never require it):\n`[{\"code\":\"service_pattern_on_non_service_line\",\"message\":\"...\",\"remedy\":\"...\",\"suggested_lines\":[\"3000505\",\"90008361\"]}]`.\nOperators treat messages from non-service lines as advertising, so recipients who blocked\nadvertising SMS do not receive them (report status `blacklist`). Fix: request service activation\nfor the line, or send from a shared service line. The field is absent when there is nothing to warn about.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"SJ3FgPrE0C\",\n  \"attributes\": {\n    \"code\": \"482915\"\n  },\n  \"recipient\": \"09120000000\",\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Send SMS with Variables",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "",
+                "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/sms/keywords",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "sms",
+                "keywords"
+              ]
+            },
+            "description": "Send SMS with Variables\n\nSend a message containing variable keywords. Keywords are wrapped in `%` signs inside `text`\n(for example `Hello %first_name%`) and each recipient object supplies its own values.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hello %name%, your code is %code%\",\n  \"recipients\": [\n    {\n      \"mobile\": \"09120000000\",\n      \"name\": \"Ali\",\n      \"code\": \"1234\"\n    }\n  ],\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Send SMS with Variables - 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "",
+                    "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                    "disabled": true
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/sms/keywords",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "sms",
+                    "keywords"
+                  ]
+                },
+                "description": "Send SMS with Variables\n\nSend a message containing variable keywords. Keywords are wrapped in `%` signs inside `text`\n(for example `Hello %first_name%`) and each recipient object supplies its own values.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"text\": \"Hello %name%, your code is %code%\",\n  \"recipients\": [\n    {\n      \"mobile\": \"09120000000\",\n      \"name\": \"Ali\",\n      \"code\": \"1234\"\n    }\n  ],\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"string\",\n  \"data\": {\n    \"id\": 1,\n    \"type\": \"simple\",\n    \"status\": \"init\",\n    \"metadata\": {},\n    \"schedule\": \"string\"\n  },\n  \"warnings\": [\n    {\n      \"code\": \"string\",\n      \"message\": \"string\",\n      \"remedy\": \"string\",\n      \"suggested_lines\": [\n        \"string\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "Send SMS with Variables - 401",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "",
+                    "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                    "disabled": true
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/sms/keywords",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "sms",
+                    "keywords"
+                  ]
+                },
+                "description": "Send SMS with Variables\n\nSend a message containing variable keywords. Keywords are wrapped in `%` signs inside `text`\n(for example `Hello %first_name%`) and each recipient object supplies its own values.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"text\": \"Hello %name%, your code is %code%\",\n  \"recipients\": [\n    {\n      \"mobile\": \"09120000000\",\n      \"name\": \"Ali\",\n      \"code\": \"1234\"\n    }\n  ],\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Send Peer-to-Peer SMS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "",
+                "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/sms/peer-to-peer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "sms",
+                "peer-to-peer"
+              ]
+            },
+            "description": "Send Peer-to-Peer SMS\n\nSend peer-to-peer messages. Each peer has its own text and recipients, and each peer creates a\nseparate send request record.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peers\": [\n    {\n      \"text\": \"Hello Ali\",\n      \"recipients\": [\n        \"09120000000\"\n      ]\n    },\n    {\n      \"text\": \"Hello Reza\",\n      \"recipients\": [\n        \"09120000002\"\n      ]\n    }\n  ],\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Send Peer-to-Peer SMS - 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "",
+                    "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                    "disabled": true
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/sms/peer-to-peer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "sms",
+                    "peer-to-peer"
+                  ]
+                },
+                "description": "Send Peer-to-Peer SMS\n\nSend peer-to-peer messages. Each peer has its own text and recipients, and each peer creates a\nseparate send request record.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"peers\": [\n    {\n      \"text\": \"Hello Ali\",\n      \"recipients\": [\n        \"09120000000\"\n      ]\n    },\n    {\n      \"text\": \"Hello Reza\",\n      \"recipients\": [\n        \"09120000002\"\n      ]\n    }\n  ],\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"string\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"type\": \"simple\",\n      \"status\": \"init\",\n      \"metadata\": {},\n      \"schedule\": \"string\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Send Peer-to-Peer SMS - 401",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "",
+                    "description": "Unique key for retry safety (prevents duplicate sends and duplicate charges). 8 to 128 characters\nof letters, digits and `. _ : -`. Send a fresh UUID for every new send.\n",
+                    "disabled": true
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/sms/peer-to-peer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "sms",
+                    "peer-to-peer"
+                  ]
+                },
+                "description": "Send Peer-to-Peer SMS\n\nSend peer-to-peer messages. Each peer has its own text and recipients, and each peer creates a\nseparate send request record.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"peers\": [\n    {\n      \"text\": \"Hello Ali\",\n      \"recipients\": [\n        \"09120000000\"\n      ]\n    },\n    {\n      \"text\": \"Hello Reza\",\n      \"recipients\": [\n        \"09120000002\"\n      ]\n    }\n  ],\n  \"line_number\": \"3000505\",\n  \"number_format\": \"english\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Delivery reports",
+      "item": [
+        {
+          "name": "Get Send Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/send_request?search=&status=&line_id=&page=&limit=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "send_request"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Filter by status: init | pending-approval | insufficient-balance | cancelled | rejected | in-queue | sent",
+                  "disabled": true
+                },
+                {
+                  "key": "line_id",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "description": "Page number.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Number of items per page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get Send Requests\n\nPaged list of send requests created by the account."
+          },
+          "response": [
+            {
+              "name": "Get Send Requests - 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/send_request?search=&status=&line_id=&page=&limit=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "send_request"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "",
+                      "description": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "description": "Filter by status: init | pending-approval | insufficient-balance | cancelled | rejected | in-queue | sent",
+                      "disabled": true
+                    },
+                    {
+                      "key": "line_id",
+                      "value": "",
+                      "description": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "",
+                      "description": "Page number.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "description": "Number of items per page.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Get Send Requests\n\nPaged list of send requests created by the account."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"data\": {\n    \"current_page\": 1,\n    \"per_page\": 20,\n    \"total\": 2,\n    \"last_page\": 1,\n    \"data\": [\n      {\n        \"id\": 6976329,\n        \"type\": \"simple\",\n        \"status\": \"sent\",\n        \"schedule\": null,\n        \"pattern_text\": null,\n        \"sent_text\": \"Hello\",\n        \"is_hidden\": false,\n        \"line\": {\n          \"id\": 12,\n          \"number\": \"90000000\",\n          \"title\": null\n        },\n        \"product_label\": null\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "Get Send Requests - 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/send_request?search=&status=&line_id=&page=&limit=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "send_request"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "",
+                      "description": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "description": "Filter by status: init | pending-approval | insufficient-balance | cancelled | rejected | in-queue | sent",
+                      "disabled": true
+                    },
+                    {
+                      "key": "line_id",
+                      "value": "",
+                      "description": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "",
+                      "description": "Page number.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "description": "Number of items per page.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Get Send Requests\n\nPaged list of send requests created by the account."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Show Send Request Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/send_request/:send_request_id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "send_request",
+                ":send_request_id"
+              ],
+              "variable": [
+                {
+                  "key": "send_request_id",
+                  "value": "6976329",
+                  "description": "Send request id returned as `data.id` by a send endpoint."
+                }
+              ]
+            },
+            "description": "Show Send Request Details\n\nDetails of one send request. The main object is under `data.sendRequest`."
+          },
+          "response": [
+            {
+              "name": "Show Send Request Details - 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/send_request/:send_request_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "send_request",
+                    ":send_request_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "send_request_id",
+                      "value": "6976329",
+                      "description": "Send request id returned as `data.id` by a send endpoint."
+                    }
+                  ]
+                },
+                "description": "Show Send Request Details\n\nDetails of one send request. The main object is under `data.sendRequest`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"data\": {\n    \"sendRequest\": {\n      \"id\": 6976329,\n      \"type\": \"simple\",\n      \"status\": \"sent\",\n      \"rejected_due\": null,\n      \"schedule\": null,\n      \"line\": {\n        \"id\": 12,\n        \"number\": \"90000000\",\n        \"title\": null\n      },\n      \"sent_text\": \"Hello\",\n      \"is_hidden\": false,\n      \"financial\": {\n        \"credit\": 1200,\n        \"debit\": 0,\n        \"promo\": 0\n      },\n      \"reviewed_at\": null,\n      \"created_at\": \"2026-10-05T10:28:47.000000Z\"\n    }\n  }\n}"
+            },
+            {
+              "name": "Show Send Request Details - 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/send_request/:send_request_id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "send_request",
+                    ":send_request_id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "send_request_id",
+                      "value": "6976329",
+                      "description": "Send request id returned as `data.id` by a send endpoint."
+                    }
+                  ]
+                },
+                "description": "Show Send Request Details\n\nDetails of one send request. The main object is under `data.sendRequest`."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Send Request Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/send_request/:send_request_id/items?search=&status=&page=&limit=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "send_request",
+                ":send_request_id",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Filter by item status: not-started | in-queue | sent | send-failure | delivered |\ndelivery-failure | delivery-undetermined | system-error | blacklist.\n",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "description": "Page number.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Number of items per page.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "send_request_id",
+                  "value": "6976329",
+                  "description": "Send request id returned as `data.id` by a send endpoint."
+                }
+              ]
+            },
+            "description": "Get Send Request Items\n\nPer-recipient delivery status for one send request. Only `delivered` means the message reached\nthe handset; `sent` means it was handed to the operator."
+          },
+          "response": [
+            {
+              "name": "Get Send Request Items - 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/send_request/:send_request_id/items?search=&status=&page=&limit=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "send_request",
+                    ":send_request_id",
+                    "items"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "",
+                      "description": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "description": "Filter by item status: not-started | in-queue | sent | send-failure | delivered |\ndelivery-failure | delivery-undetermined | system-error | blacklist.\n",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "",
+                      "description": "Page number.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "description": "Number of items per page.",
+                      "disabled": true
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "send_request_id",
+                      "value": "6976329",
+                      "description": "Send request id returned as `data.id` by a send endpoint."
+                    }
+                  ]
+                },
+                "description": "Get Send Request Items\n\nPer-recipient delivery status for one send request. Only `delivered` means the message reached\nthe handset; `sent` means it was handed to the operator."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"Done\",\n  \"data\": {\n    \"current_page\": 1,\n    \"per_page\": 20,\n    \"total\": 1,\n    \"last_page\": 1,\n    \"data\": [\n      {\n        \"id\": 11,\n        \"request_id\": 6976329,\n        \"destination\": \"09120000000\",\n        \"text\": \"Hello\",\n        \"status\": \"delivered\",\n        \"status_text\": \"Delivered to handset\",\n        \"error_reason\": null,\n        \"block_reason\": null,\n        \"pages\": 1,\n        \"language\": \"fa\",\n        \"is_resendable\": false,\n        \"created_at\": \"2026-10-05T10:28:50.000000Z\",\n        \"updated_at\": \"2026-10-05T10:29:10.000000Z\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "Get Send Request Items - 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/send_request/:send_request_id/items?search=&status=&page=&limit=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "send_request",
+                    ":send_request_id",
+                    "items"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "",
+                      "description": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "description": "Filter by item status: not-started | in-queue | sent | send-failure | delivered |\ndelivery-failure | delivery-undetermined | system-error | blacklist.\n",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "",
+                      "description": "Page number.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "description": "Number of items per page.",
+                      "disabled": true
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "send_request_id",
+                      "value": "6976329",
+                      "description": "Send request id returned as `data.id` by a send endpoint."
+                    }
+                  ]
+                },
+                "description": "Get Send Request Items\n\nPer-recipient delivery status for one send request. Only `delivered` means the message reached\nthe handset; `sent` means it was handed to the operator."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Patterns",
+      "item": [
+        {
+          "name": "Get User Patterns",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/patterns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "patterns"
+              ]
+            },
+            "description": "Get User Patterns\n\nPaged list of the patterns that belong to the account."
+          },
+          "response": [
+            {
+              "name": "Get User Patterns - 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/patterns",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "patterns"
+                  ]
+                },
+                "description": "Get User Patterns\n\nPaged list of the patterns that belong to the account."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"string\",\n  \"data\": {\n    \"current_page\": 1,\n    \"per_page\": 1,\n    \"total\": 1,\n    \"last_page\": 1,\n    \"from\": 1,\n    \"to\": 1,\n    \"data\": [\n      {\n        \"id\": 1,\n        \"code\": \"string\",\n        \"text\": \"string\",\n        \"status\": \"pending\",\n        \"admin_message\": \"string\",\n        \"description\": \"string\",\n        \"category\": 0,\n        \"is_advertising\": true,\n        \"reviewed_at\": \"string\",\n        \"attributes\": [\n          {\n            \"var\": \"string\",\n            \"type\": \"string\",\n            \"length\": 1\n          }\n        ]\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "Get User Patterns - 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/patterns",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "patterns"
+                  ]
+                },
+                "description": "Get User Patterns\n\nPaged list of the patterns that belong to the account."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Pattern Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/patterns/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "patterns",
+                ":code"
+              ],
+              "variable": [
+                {
+                  "key": "code",
+                  "value": "abc123",
+                  "description": "Pattern code."
+                }
+              ]
+            },
+            "description": "Get Pattern Details\n\nGet one pattern by its `code`, including its variables and approval status."
+          },
+          "response": [
+            {
+              "name": "Get Pattern Details - 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/patterns/:code",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "patterns",
+                    ":code"
+                  ],
+                  "variable": [
+                    {
+                      "key": "code",
+                      "value": "abc123",
+                      "description": "Pattern code."
+                    }
+                  ]
+                },
+                "description": "Get Pattern Details\n\nGet one pattern by its `code`, including its variables and approval status."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"data\": {\n    \"id\": 321,\n    \"code\": \"abc123\",\n    \"text\": \"Your code is %code%\",\n    \"status\": \"active\",\n    \"admin_message\": null,\n    \"category\": 1,\n    \"is_advertising\": false,\n    \"reviewed_at\": \"2026-10-01T06:30:00.000000Z\",\n    \"attributes\": [\n      {\n        \"var\": \"code\",\n        \"type\": \"int\",\n        \"length\": 6\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "Get Pattern Details - 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/patterns/:code",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "patterns",
+                    ":code"
+                  ],
+                  "variable": [
+                    {
+                      "key": "code",
+                      "value": "abc123",
+                      "description": "Pattern code."
+                    }
+                  ]
+                },
+                "description": "Get Pattern Details\n\nGet one pattern by its `code`, including its variables and approval status."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Account",
+      "item": [
+        {
+          "name": "Account Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/account/balance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "account",
+                "balance"
+              ]
+            },
+            "description": "Account Balance\n\nRemaining credit of the account, in toman and as an approximate SMS count."
+          },
+          "response": [
+            {
+              "name": "Account Balance - 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/account/balance",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "account",
+                    "balance"
+                  ]
+                },
+                "description": "Account Balance\n\nRemaining credit of the account, in toman and as an approximate SMS count."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": null,\n  \"data\": {\n    \"balanceAmount\": 5000,\n    \"balanceCount\": 25,\n    \"details\": [\n      {\n        \"count\": 25,\n        \"rate\": 200,\n        \"amount\": 5000\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "Account Balance - 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/account/balance",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "account",
+                    "balance"
+                  ]
+                },
+                "description": "Account Balance\n\nRemaining credit of the account, in toman and as an approximate SMS count."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/account/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "account",
+                "profile"
+              ]
+            },
+            "description": "Profile\n\nProfile of the account that owns the API key."
+          },
+          "response": [
+            {
+              "name": "Profile - 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/account/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "account",
+                    "profile"
+                  ]
+                },
+                "description": "Profile\n\nProfile of the account that owns the API key."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": {},\n  \"data\": {\n    \"displayName\": \"Faraz SMS\",\n    \"mobile\": \"09XXXXXXXXX\",\n    \"verified\": true,\n    \"blocked\": false,\n    \"plan\": {\n      \"id\": 1,\n      \"title\": \"Plan name\",\n      \"expiryDate\": \"2025-02-04T15:41:35.000000Z\"\n    },\n    \"permissions\": \"01ffffffffffffffffff\"\n  }\n}"
+            },
+            {
+              "name": "Profile - 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/account/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "account",
+                    "profile"
+                  ]
+                },
+                "description": "Profile\n\nProfile of the account that owns the API key."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Accessible Lines",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/lines/accessible?search=&is_dedicated=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "lines",
+                "accessible"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "3000",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "is_dedicated",
+                  "value": "",
+                  "description": "Filter by dedicated lines (send `1` for true).",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Accessible Lines\n\nSender lines available to the account. Authenticate with the `Api-Key` header, as the official\nFaraz SMS SDKs do."
+          },
+          "response": [
+            {
+              "name": "Accessible Lines - 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/lines/accessible?search=&is_dedicated=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "lines",
+                    "accessible"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "3000",
+                      "description": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "is_dedicated",
+                      "value": "",
+                      "description": "Filter by dedicated lines (send `1` for true).",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Accessible Lines\n\nSender lines available to the account. Authenticate with the `Api-Key` header, as the official\nFaraz SMS SDKs do."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"data\": [\n    {\n      \"number\": \"3000505\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Accessible Lines - 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/lines/accessible?search=&is_dedicated=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "lines",
+                    "accessible"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "3000",
+                      "description": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "is_dedicated",
+                      "value": "",
+                      "description": "Filter by dedicated lines (send `1` for true).",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Accessible Lines\n\nSender lines available to the account. Authenticate with the `Api-Key` header, as the official\nFaraz SMS SDKs do."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inbox",
+      "item": [
+        {
+          "name": "Get Paged Inbox Messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ws/v1/inbox?page=&limit=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ws",
+                "v1",
+                "inbox"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "",
+                  "description": "Page number.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Number of items per page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get Paged Inbox Messages\n\nPaged list of inbound SMS received on the account's lines."
+          },
+          "response": [
+            {
+              "name": "Get Paged Inbox Messages - 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/inbox?page=&limit=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "inbox"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "",
+                      "description": "Page number.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "description": "Number of items per page.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Get Paged Inbox Messages\n\nPaged list of inbound SMS received on the account's lines."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"string\",\n  \"data\": {\n    \"current_page\": 1,\n    \"data\": [\n      {\n        \"from\": \"09120000000\",\n        \"to\": \"string\",\n        \"text\": \"string\",\n        \"recievedAt\": \"string\"\n      }\n    ],\n    \"per_page\": 1,\n    \"total\": 1,\n    \"last_page\": 1,\n    \"from\": 1,\n    \"to\": 1\n  }\n}"
+            },
+            {
+              "name": "Get Paged Inbox Messages - 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ws/v1/inbox?page=&limit=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ws",
+                    "v1",
+                    "inbox"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "",
+                      "description": "Page number.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "description": "Number of items per page.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Get Paged Inbox Messages\n\nPaged list of inbound SMS received on the account's lines."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"Auth required\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
